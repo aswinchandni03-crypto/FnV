@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Bazaar — Layout Poster Maker</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@500;700;800&family=Oswald:wght@600;700&family=Poppins:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+.cb{background-color:#fff;background-image:linear-gradient(45deg,#e2e8f0 25%,transparent 25%),linear-gradient(-45deg,#e2e8f0 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#e2e8f0 75%),linear-gradient(-45deg,transparent 75%,#e2e8f0 75%);background-size:14px 14px;background-position:0 0,0 7px,7px -7px,-7px 0}
+body{font-family:Poppins,'Noto Sans Malayalam',sans-serif}
+</style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+<header class="bg-slate-900 border-b border-slate-800 px-4 py-3 flex items-center gap-3 sticky top-0 z-40">
+  <div class="bg-red-600 text-white font-black px-3 py-1.5 rounded-xl border-2 border-blue-500 text-xs">SMART BAZAAR</div>
+  <h1 class="text-sm sm:text-base font-extrabold">Layout Poster Maker <span class="text-slate-400 font-semibold text-xs">— upload layout, change only photo / name / price / unit</span></h1><nav class="ml-auto flex gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs font-bold"><button id="tb-poster" onclick="switchTab('poster')" class="px-3 py-1.5 rounded-lg">Poster</button><button id="tb-products" onclick="switchTab('products')" class="px-3 py-1.5 rounded-lg">Products</button><button id="tb-layouts" onclick="switchTab('layouts')" class="px-3 py-1.5 rounded-lg">Layouts</button><a href="https://script.google.com/macros/s/AKfycbz2unKUnw6mj8OfYhnt9ZB34Hp5fST07YP2CCFvC4LFOasvYBJnj_8ZpJ504kbBzucXJw/exec" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-extrabold">F&amp;V Weight Short ↗</a></nav>
+</header>
+
+<main class="max-w-[1300px] mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+  <div class="lg:col-span-7 space-y-4">
+
+    <div id="pane-poster" class="space-y-4"><section class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+  <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Choose layout</div>
+  <div id="lay-pick" class="flex flex-wrap gap-2 mt-2"></div>
+  <p class="text-[11px] text-slate-500 mt-1.5">New layouts are uploaded in the <b>Layouts</b> tab. Editing fields below change as per the selected layout.</p>
+  <datalist id="dl"></datalist>
+</section>
+<section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Poster details</div>
+          <h2 class="font-extrabold">Fill only what this layout needs</h2>
+        </div>
+        <div class="flex items-center gap-3 text-[11px] font-bold">
+          
+          <input id="datein" oninput="S.date=this.value;draw()" class="w-28 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1" title="Date shown on poster"><select id="lang" onchange="S.lang=this.value;draw()" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1">
+            <option value="en">English</option><option value="both">Eng + മലയാളം</option><option value="ml">മലയാളം</option></select>
+        </div>
+      </div>
+      <div id="slots" class="space-y-2.5 max-h-[560px] overflow-y-auto pr-1"></div>
+    </section></div>
+<div id="pane-products" class="hidden space-y-4"><section class="bg-slate-900 border border-sky-500/40 rounded-2xl p-4 space-y-3">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <div><div class="text-[11px] font-bold uppercase tracking-wider text-sky-400">Google Sheet</div><h2 class="font-extrabold">Article database &amp; daily rates</h2></div>
+    <span id="sh-stat" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">Not connected</span>
+  </div>
+  <div class="flex flex-col sm:flex-row gap-2">
+    <input id="sh-url" placeholder="Paste Web App URL (https://script.google.com/macros/s/.../exec)" class="flex-1 px-3 py-2 text-xs font-mono bg-slate-950 border border-slate-700 rounded-xl text-emerald-300">
+    <button onclick="connect()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-extrabold text-xs rounded-xl">Connect &amp; Sync</button>
+    <button onclick="sync()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 font-bold text-xs rounded-xl">Refresh rates</button>
+  </div>
+  <details class="bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+    <summary class="cursor-pointer text-xs font-bold text-amber-300">Setup: Apps Script code (one time)</summary>
+    <ol class="text-[11px] text-slate-300 list-decimal list-inside space-y-1 my-2">
+      <li>Open a new Google Sheet &rarr; <b>Extensions &rarr; Apps Script</b>.</li>
+      <li>Delete old code, paste the code below, Save.</li>
+      <li><b>Deploy &rarr; New deployment &rarr; Web app</b> &middot; Execute as <b>Me</b> &middot; Access <b>Anyone</b> &rarr; Deploy &amp; allow permissions.</li>
+      <li>Copy the Web app URL, paste above, click <b>Connect &amp; Sync</b>.</li>
+      <li>Daily: edit the <b>Rate</b> column in sheet &rarr; click <b>Refresh rates</b> here.</li>
+    </ol>
+    <button onclick="document.getElementById('gs-src').select();document.execCommand('copy')" class="mb-2 px-3 py-1.5 bg-amber-500 text-slate-950 font-extrabold text-xs rounded-lg">Copy Apps Script Code</button>
+    <textarea id="gs-src" readonly rows="8" class="w-full bg-slate-950 text-emerald-300 font-mono text-[11px] p-3 rounded-xl border border-slate-800"></textarea>
+  </details>
+</section><section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+  <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Products</div>
+  <h2 class="font-extrabold">Add / edit product &amp; image</h2>
+  <div class="grid grid-cols-2 gap-2.5">
+    <input id="pf-code" placeholder="Article code *" class="px-3 py-2 text-sm font-bold bg-slate-950 border border-slate-700 rounded-xl text-white w-full">
+    <input id="pf-rate" type="number" placeholder="Rate ₹ (today)" class="px-3 py-2 text-sm font-bold bg-slate-950 border border-slate-700 rounded-xl text-white w-full">
+    <input id="pf-en" placeholder="English name *" class="px-3 py-2 text-sm font-bold bg-slate-950 border border-slate-700 rounded-xl text-white w-full">
+    <input id="pf-ml" placeholder="മലയാളം പേര്" class="px-3 py-2 text-sm font-bold bg-slate-950 border border-slate-700 rounded-xl text-white w-full">
+    <select id="pf-unit" class="px-3 py-2 text-sm font-bold bg-slate-950 border border-slate-700 rounded-xl text-white w-full"><option>/kg</option><option>/each</option><option>/pack</option><option>/500g</option><option>/250g</option></select>
+    <select id="pf-cat" class="px-3 py-2 text-sm font-bold bg-slate-950 border border-slate-700 rounded-xl text-white w-full"><option>Fruits</option><option>Vegetables</option><option>Exotic</option></select>
+  </div>
+  <div class="flex items-center gap-3">
+    <div class="w-24 h-24 rounded-xl cb border border-slate-700 p-1 shrink-0"><img id="pf-prev" class="w-full h-full object-contain" style="opacity:0"></div>
+    <div class="space-y-2">
+      <label class="cursor-pointer inline-block px-4 py-2 bg-amber-500 text-slate-950 font-extrabold text-xs rounded-xl">Upload product image<input type="file" accept="image/*" class="hidden" onchange="pfUp(event)"></label>
+      <p class="text-[11px] text-slate-400">Auto background removal &amp; crop opens after upload.</p>
+    </div>
+  </div>
+  <div class="flex gap-2"><button onclick="saveProd()" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-black text-sm rounded-xl">Save Product</button>
+  <button onclick="pfClear()" class="px-4 py-2.5 bg-slate-800 border border-slate-700 text-xs font-bold rounded-xl">Clear</button></div>
+</section>
+<section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+  <input id="pf-search" oninput="renderProds()" placeholder="Search code / name…" class="w-full px-3 py-2 text-sm bg-slate-950 border border-slate-700 rounded-xl">
+  <div id="pf-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[560px] overflow-y-auto pr-1"></div>
+</section></div>
+<div id="pane-layouts" class="hidden space-y-4"><section class="bg-slate-900 border border-amber-500/40 rounded-2xl p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Layouts (admin)</div>
+          <h2 class="font-extrabold">Upload layouts &amp; mark editable areas</h2>
+        </div>
+        <label class="cursor-pointer bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs px-3.5 py-2 rounded-xl">Upload Layout
+          <input type="file" accept="image/*" onchange="upLayout(event)" class="hidden"></label>
+      </div>
+      <div id="lay-list" class="flex flex-wrap gap-2"></div>
+      <div id="lay-tools" class="hidden space-y-2.5"></div>
+    </section></div>
+  </div>
+
+  <aside id="aside" class="lg:col-span-5 lg:sticky lg:top-16 space-y-3">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5">
+      <div class="flex justify-between items-center mb-2">
+        <span class="text-xs font-extrabold">Live Preview</span>
+        <span class="text-[11px] font-bold text-slate-400 bg-slate-950 border border-slate-800 px-2 py-0.5 rounded-lg">1080 × 1350</span>
+      </div>
+      <div class="bg-slate-950 rounded-xl p-2 border border-slate-800 flex justify-center">
+        <canvas id="cv" width="1080" height="1350" class="w-full max-w-[430px] h-auto rounded-lg bg-white"></canvas>
+      </div>
+      <p id="hint" class="text-[11px] text-slate-400 mt-2">Upload a layout to begin.</p>
+      <div class="grid grid-cols-2 gap-3 mt-3">
+        <button onclick="dl()" class="py-3 bg-red-600 hover:bg-red-500 font-extrabold text-sm rounded-xl">Download HD PNG</button>
+        <button onclick="pr()" class="py-3 bg-slate-800 hover:bg-slate-700 border border-slate-700 font-extrabold text-sm rounded-xl">Print</button>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<div id="ed" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3">
+ <div class="bg-slate-900 border border-slate-700 rounded-2xl p-4 w-full max-w-3xl space-y-3 max-h-[95vh] overflow-y-auto">
+  <div class="flex justify-between items-center gap-2"><h3 class="font-extrabold">Edit product image</h3><span id="ed-hint" class="text-[11px] text-slate-400"></span></div>
+  <div class="flex justify-center bg-slate-950 rounded-xl p-2"><canvas id="ed-cv" class="cb rounded-lg" style="max-width:100%;max-height:50vh;touch-action:none"></canvas></div>
+  <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
+    <button onclick="edDo(edMagic)" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-extrabold">✨ Magic (auto)</button>
+    <button onclick="edDo(bgRemove)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700">Remove background</button>
+    <button onclick="edDo(edWhite)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700">Remove all white</button>
+    <button onclick="edDo(trim)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700">Auto-crop to product</button>
+    <button id="m-erase" onclick="edMode('erase')" class="px-2.5 py-1.5 rounded-lg border">Click to erase</button>
+    <button id="m-crop" onclick="edMode('crop')" class="px-2.5 py-1.5 rounded-lg border">Drag to crop</button>
+    <button onclick="edDo(cropSel)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700">Apply crop box</button>
+    <button onclick="edUndo()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700">Undo</button>
+    <label class="flex items-center gap-1.5">Tolerance <input id="ed-tol" type="range" min="10" max="200" value="60"></label>
+  </div>
+  <div class="flex gap-2"><button onclick="edClose()" class="px-4 py-2.5 bg-slate-800 border border-slate-700 text-xs font-bold rounded-xl">Cancel</button>
+  <button onclick="edApply()" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-black text-sm rounded-xl">Use this image</button></div>
+ </div></div>
+<script>
+const ZN=['photo','name','price','unit'];const PID='preset_fruits';
+const S={layouts:[],id:null,zone:'photo',slot:0,mark:true,lang:'en',data:[],drag:null,cur:null};
+const UNITS=['/kg','/each','/pack','/500g','/250g'];
+const imgC={},offC={};
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const W=1080;let H=1350;
+const cur=()=>S.layouts.find(l=>l.id===S.id)||null;
+const blank=()=>({en:'Product',ml:'',rate:'99',unit:'/kg',photo:''});
+
+function save(){try{localStorage.setItem('sb_lay2',JSON.stringify(S.layouts.filter(l=>l.id!==PID)))}catch(e){alert('Storage full: layout kept for this session only.')}}
+function loadImg(src){if(!src)return Promise.resolve(null);if(imgC[src])return imgC[src];
+  return imgC[src]=new Promise(r=>{const i=new Image();if(!src.startsWith('data:'))i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src})}
+
+/* ---------- layouts ---------- */
+function upLayout(ev){const f=ev.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=e=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');const hh=Math.round(im.height*W/im.width);c.width=W;c.height=hh;
+    c.getContext('2d').drawImage(im,0,0,W,hh);
+    const L={id:'l'+Date.now(),name:f.name.replace(/\.[^/.]+$/,'').slice(0,18),src:c.toDataURL('image/jpeg',.9),
+      h:hh,slots:[{}],style:{name:'#ffffff',price:'#ffffff',unit:'#0f172a',date:'#b91c1c',patch:true,rupee:true}};
+    S.layouts.push(L);save();useLayout(L.id)};im.src=e.target.result};
+  r.readAsDataURL(f);ev.target.value=''}
+function useLayout(id){S.id=id;S.slot=0;S.zone='photo';pad();ui();slotsUI();draw()}
+function off(){S.id=null;ui();slotsUI();draw()}
+function delLayout(id){S.layouts=S.layouts.filter(l=>l.id!==id);save();if(S.id===id)off();else ui()}
+function pad(){const L=cur();if(!L)return;while(S.data.length<L.slots.length)S.data.push(blank())}
+function addSlot(){const L=cur();L.slots.push({});S.slot=L.slots.length-1;S.zone='photo';pad();save();ui();slotsUI();draw()}
+function clearSlot(){cur().slots[S.slot]={};save();draw()}
+function setZone(k){S.zone=k;ui()}
+function setSlot(v){S.slot=+v;S.zone='photo';ui()}
+function opt(k,v){if(k==='mark'){S.mark=v;ui()}else{cur().style[k]=v;save()}draw()}
+function next(){const L=cur(),i=ZN.indexOf(S.zone);if(S.zone==='date')S.zone='photo';else if(i<3)S.zone=ZN[i+1];else{S.zone='photo';if(S.slot<L.slots.length-1)S.slot++}ui()}
+
+function ui(){
+  const L=cur();
+  document.getElementById('lay-pick').innerHTML=S.layouts.map(l=>`<button onclick="useLayout('${l.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold border ${l.id===S.id?'bg-emerald-600 border-emerald-500 text-white':'bg-slate-950 border-slate-700 text-slate-300'}">${l.name}</button>`).join('');
+  document.getElementById('lay-list').innerHTML=S.layouts.map(l=>`<div class="flex items-center gap-1">
+    <button onclick="useLayout('${l.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold border ${l.id===S.id?'bg-emerald-600 border-emerald-500 text-white':'bg-slate-950 border-slate-700 text-slate-300'}">${l.name}</button>
+    <button onclick="delLayout('${l.id}')" class="text-red-400 px-1">&times;</button></div>`).join('');
+  cv.style.touchAction=(L&&S.mark)?'none':'';
+  document.getElementById('hint').textContent=L?(S.mark?'Mark mode: drag a box over the highlighted part on the preview.':'Mark mode off — final poster view.'):'Upload a layout to begin.';
+  const t=document.getElementById('lay-tools');t.classList.toggle('hidden',!L);if(!L)return;
+  const zb=k=>`<button onclick="setZone('${k}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold border ${S.zone===k?'bg-amber-400 border-amber-400 text-slate-950':'bg-slate-950 border-slate-700 text-slate-300'}">${k.toUpperCase()}</button>`;
+  const ck=(k,v,x)=>`<label class="flex items-center gap-1.5 text-[11px] font-bold text-slate-300"><input type="checkbox" ${v?'checked':''} onchange="opt('${k}',this.checked)" class="accent-emerald-500">${x}</label>`;
+  const co=(k,x)=>`<label class="flex items-center gap-1.5 text-[11px] font-bold text-slate-300"><input type="color" value="${L.style[k]}" oninput="opt('${k}',this.value)" class="w-7 h-6 bg-transparent">${x}</label>`;
+  t.innerHTML=`<p class="text-[11px] text-slate-400">Pick slot + part, then <b class="text-amber-300">drag a box</b> on the preview. It moves to the next part automatically.</p>
+  <div class="flex flex-wrap items-center gap-2">
+    <select onchange="setSlot(this.value)" class="px-2 py-1.5 text-xs font-bold bg-slate-950 border border-slate-700 rounded-lg">
+      ${L.slots.map((_,i)=>`<option value="${i}" ${i===S.slot?'selected':''}>Slot ${i+1}</option>`).join('')}</select>
+    ${ZN.map(zb).join('')}${zb('date')}
+    <button onclick="next()" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 border border-slate-700">Skip</button>
+    <button onclick="addSlot()" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-600">+ Slot</button>
+    <button onclick="clearSlot()" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 text-red-400 border border-slate-700">Clear slot</button>
+  </div>
+  <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+    ${ck('mark',S.mark,'Mark mode (show boxes)')}${ck('patch',L.style.patch,'Cover old content')}${ck('rupee',L.style.rupee,'Add ₹')}
+    ${co('name','Name colour')}${co('price','Price colour')}${co('unit','Unit colour')}${co('date','Date colour')}
+  </div>`;
+}
+
+/* ---------- product slots ---------- */
+function slotsUI(){
+  const L=cur(),box=document.getElementById('slots');
+  document.getElementById('datein').style.display=(L&&L.date)?'':'none';
+  if(!L){box.innerHTML='<p class="text-xs text-slate-500">No layout selected.</p>';return}
+  box.innerHTML=L.slots.map((zz,i)=>{const s=S.data[i],all=!ZN.some(k=>zz[k]),has=k=>all||zz[k];return `
+  <div class="p-3 rounded-xl border border-slate-800 bg-slate-950/70 space-y-2">
+    <div class="flex items-center justify-between gap-2"><span class="text-[11px] font-extrabold text-slate-300">Slot ${i+1}</span>
+      <input list="dl" placeholder="Type code or name…" onchange="pickBy(${i},this.value)" class="flex-1 max-w-[230px] px-2 py-1 text-[11px] font-bold bg-slate-900 border border-slate-700 rounded-lg"></div>
+    <div class="flex items-center gap-2.5">
+      ${has('photo')?`<label class="cursor-pointer w-14 h-14 rounded-xl cb border border-slate-700 p-1 flex items-center justify-center shrink-0 overflow-hidden" title="Upload photo"><img src="${s.photo}" class="w-full h-full object-contain ${s.photo?'':'opacity-0'}"><input type="file" accept="image/*" class="hidden" onchange="upPhoto(${i},event)"></label>`:''}
+      ${has('name')?`<div class="flex-1 grid grid-cols-2 gap-2"><input value="${s.en}" placeholder="English name" oninput="setF(${i},'en',this.value)" class="px-2.5 py-1.5 text-xs font-bold bg-slate-900 border border-slate-700 rounded-lg"><input value="${s.ml}" placeholder="മലയാളം പേര്" oninput="setF(${i},'ml',this.value)" class="px-2.5 py-1.5 text-xs font-bold bg-slate-900 border border-slate-700 rounded-lg text-amber-200"></div>`:`<div class="flex-1 text-xs font-bold text-slate-300">${s.en}</div>`}
+    </div>
+    ${(has('price')||has('unit'))?`<div class="grid grid-cols-12 gap-2 items-center">
+      ${has('price')?`<div class="col-span-4 relative"><span class="absolute left-2.5 top-1.5 text-xs font-extrabold text-red-400">₹</span><input type="number" value="${s.rate}" oninput="setF(${i},'rate',this.value)" class="w-full pl-6 pr-2 py-1.5 text-sm font-extrabold bg-slate-900 border-2 border-red-500/70 rounded-lg"></div>`:''}
+      ${has('unit')?`<div class="col-span-8 grid grid-cols-5 gap-1">${UNITS.map(u=>`<button onclick="setF(${i},'unit','${u}');slotsUI()" class="py-1.5 rounded-lg text-[10px] font-extrabold border ${s.unit===u?'bg-amber-400 border-amber-400 text-slate-950':'bg-slate-900 border-slate-700 text-slate-400'}">${u}</button>`).join('')}</div>`:''}
+    </div>`:''}
+  </div>`}).join('');
+}
+function pick(i,j){if(j==='')return;const p=ART()[+j];Object.assign(S.data[i],{code:p.code||'',en:p.en,ml:p.ml,unit:p.unit,photo:p.photo||p.art});if(p.rate)S.data[i].rate=p.rate;slotsUI();draw()}
+function setF(i,k,v){S.data[i][k]=v;draw()}
+function upPhoto(i,ev){const f=ev.target.files[0];if(!f)return;openEditor(f,u=>{S.data[i].photo=u;slotsUI();draw()});ev.target.value=''}
+
+/* ---------- drawing ---------- */
+function avg(ox,x,y,w,h){x=Math.max(0,Math.round(x));y=Math.max(0,Math.round(y));w=Math.max(1,Math.min(W-x,Math.round(w)));h=Math.max(1,Math.min(H-y,Math.round(h)));
+  const d=ox.getImageData(x,y,w,h).data;let R=0,G=0,B=0;const n=d.length/4||1;for(let i=0;i<d.length;i+=4){R+=d[i];G+=d[i+1];B+=d[i+2]}
+  return `rgb(${R/n|0},${G/n|0},${B/n|0})`}
+function patch(ox,r){const g=ctx.createLinearGradient(0,r.y,0,r.y+r.h);g.addColorStop(0,avg(ox,r.x,r.y-6,r.w,6));g.addColorStop(1,avg(ox,r.x,r.y+r.h,r.w,6));
+  ctx.fillStyle=g;ctx.fillRect(r.x-1,r.y-1,r.w+2,r.h+2)}
+function fit(txt,font,mw,mh){let z=Math.floor(mh);do{ctx.font=font.replace('$',z);if(ctx.measureText(txt).width<=mw)break;z--}while(z>9);return z}
+async function dPhoto(r,src){const im=await loadImg(src);if(!im)return;const k=Math.min(r.w/im.width,r.h/im.height),w=im.width*k,h=im.height*k;
+  ctx.save();ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=14;ctx.shadowOffsetY=7;ctx.drawImage(im,r.x+(r.w-w)/2,r.y+(r.h-h)/2,w,h);ctx.restore()}
+function dName(r,s,col){const m=S.lang,en=s.en||'',ml=s.ml||'',cx=r.x+r.w/2,h=r.h/2;
+  const F='800 $px Poppins, sans-serif',M='700 $px "Noto Sans Malayalam", sans-serif';
+  ctx.fillStyle=col;ctx.textAlign='center';ctx.textBaseline='middle';
+  if(m==='ml'&&ml){fit(ml,M,r.w,r.h);ctx.fillText(ml,cx,r.y+h);return}
+  if(m==='both'&&ml){fit(en,F,r.w,h*.95);ctx.fillText(en,cx,r.y+h/2);fit(ml,M,r.w,h*.95);ctx.fillText(ml,cx,r.y+h*1.5);return}
+  const z=fit(en,F,r.w,r.h);
+  if(z<r.h*.45&&en.includes(' ')){const w=en.split(' '),mid=Math.ceil(w.length/2),a=w.slice(0,mid).join(' '),b=w.slice(mid).join(' ');
+    const z1=Math.min(fit(a,F,r.w,h),fit(b,F,r.w,h));ctx.font=F.replace('$',z1);ctx.fillText(a,cx,r.y+h/2);ctx.fillText(b,cx,r.y+h*1.5);return}
+  ctx.fillText(en,cx,r.y+h)}
+function dText(r,t,font,col){ctx.fillStyle=col;ctx.textAlign='center';ctx.textBaseline='middle';fit(t,font,r.w,r.h);ctx.fillText(t,r.x+r.w/2,r.y+r.h/2+2)}
+function marks(L){if(L.date){const r=L.date;ctx.save();ctx.setLineDash([8,5]);ctx.lineWidth=3;ctx.strokeStyle=S.zone==='date'?'#fff':'#fb923c';ctx.strokeRect(r.x,r.y,r.w,r.h);ctx.restore()}const c={photo:'#22d3ee',name:'#a3e635',price:'#f472b6',unit:'#facc15'};
+  L.slots.forEach((z,i)=>ZN.forEach(k=>{const r=z[k];if(!r)return;ctx.save();ctx.setLineDash([8,5]);ctx.lineWidth=3;
+    ctx.strokeStyle=(i===S.slot&&k===S.zone)?'#ffffff':c[k];ctx.strokeRect(r.x,r.y,r.w,r.h);ctx.setLineDash([]);
+    ctx.fillStyle=c[k];ctx.font='700 16px Poppins';ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText((i+1)+' '+k,r.x+3,r.y+3);ctx.restore()}))}
+
+async function draw(){
+  const L=cur();H=L?(L.h||1350):1350;if(cv.height!==H)cv.height=H;ctx.clearRect(0,0,W,H);
+  if(!L){ctx.fillStyle='#e2e8f0';ctx.fillRect(0,0,W,H);ctx.fillStyle='#64748b';ctx.font='700 38px Poppins';ctx.textAlign='center';ctx.fillText('Upload a layout poster',W/2,H/2);return}
+  const bg=await loadImg(L.src);if(!bg)return;ctx.drawImage(bg,0,0,W,H);
+  let oc=offC[L.id];if(!oc){oc=document.createElement('canvas');oc.width=W;oc.height=H;oc.getContext('2d').drawImage(bg,0,0);offC[L.id]=oc}
+  const ox=oc.getContext('2d');
+  for(let i=0;i<L.slots.length;i++){const z=L.slots[i],s=S.data[i];if(!s)continue;
+    for(const k of ZN){const r=z[k];if(!r)continue;
+      if(L.style.patch)patch(ox,r);
+      if(k==='photo')await dPhoto(r,s.photo);
+      else if(k==='name')dName(r,s,L.style.name);
+      else if(k==='price')dText(r,(L.style.rupee?'₹':'')+String(s.rate||'0').trim(),'700 $px Oswald, sans-serif',L.style.price);
+      else dText(r,String(s.unit||'/kg'),'800 $px Poppins, sans-serif',L.style.unit)}}
+  if(L.date)dText(L.date,S.date||'','800 $px Poppins, sans-serif',L.style.date||'#b91c1c');
+  if(S.mark)marks(L);
+  const c=S.cur;if(c){ctx.save();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.strokeRect(c.x,c.y,c.w,c.h);ctx.restore()}
+}
+
+/* ---------- drag to mark ---------- */
+let busy=false;
+const pt=e=>{const b=cv.getBoundingClientRect();return{x:Math.round((e.clientX-b.left)*W/b.width),y:Math.round((e.clientY-b.top)*H/b.height)}};
+cv.addEventListener('pointerdown',e=>{if(!cur()||!S.mark)return;S.drag=pt(e);S.cur=null;cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',async e=>{if(!S.drag)return;const p=pt(e);
+  S.cur={x:Math.min(S.drag.x,p.x),y:Math.min(S.drag.y,p.y),w:Math.abs(p.x-S.drag.x),h:Math.abs(p.y-S.drag.y)};
+  if(busy)return;busy=true;await draw();busy=false});
+cv.addEventListener('pointerup',()=>{if(!S.drag)return;const r=S.cur;S.drag=null;S.cur=null;
+  if(r&&r.w>12&&r.h>8){if(S.zone==='date')cur().date=r;else cur().slots[S.slot][S.zone]=r;save();next()}draw()});
+
+/* ---------- export ---------- */
+async function clean(fn){const w=S.mark;S.mark=false;await draw();fn();S.mark=w;draw()}
+function dl(){clean(()=>{const a=document.createElement('a');a.download='SmartBazaar-Poster.png';a.href=cv.toDataURL('image/png',1);document.body.appendChild(a);a.click();a.remove()})}
+function pr(){clean(()=>{const u=cv.toDataURL('image/png',1),w=window.open('');
+  if(w){w.document.write(`<img src="${u}" style="max-width:100%" onload="print()">`);w.document.close()}})}
+
+
+
+S.articles=[];S.url=localStorage.getItem('sb_sheet_url')||'https://script.google.com/macros/s/AKfycbw7XEi-2h8sMYBT7GHXeoURLIvYzYaAI_Mvo3nqfk-20W_ENK7h-EEnWP7ukSDUDmJiHQ/exec';
+const ART=()=>S.articles;
+const GS_CODE="/** SMART BAZAAR - FnV Layout Poster backend. Sheet: FnV_Master_DB, Drive folder: SmartBazaar_FnV_Images */\nvar SHEET = 'FnV_Master_DB';\nvar FOLDER = 'SmartBazaar_FnV_Images';\nvar HEAD = ['Code', 'English', 'Malayalam', 'Unit', 'Category', 'Rate', 'ImageURL', 'UpdatedAt'];\n\nfunction sh() {\n  var ss = SpreadsheetApp.getActiveSpreadsheet();\n  var s = ss.getSheetByName(SHEET);\n  if (!s) {\n    s = ss.insertSheet(SHEET);\n    s.appendRow(HEAD);\n    s.getRange(1, 1, 1, HEAD.length).setFontWeight('bold').setBackground('#065f46').setFontColor('#ffffff');\n    s.setFrozenRows(1);\n  }\n  return s;\n}\n\nfunction folder() {\n  var f = DriveApp.getFoldersByName(FOLDER);\n  if (f.hasNext()) return f.next();\n  var n = DriveApp.createFolder(FOLDER);\n  n.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);\n  return n;\n}\n\nfunction saveImg(url, name) {\n  if (!url || url.indexOf('data:image') !== 0) return url || '';\n  var p = url.split(',');\n  var m = p[0].match(/:(.*?);/);\n  var mt = m ? m[1] : 'image/png';\n  var ext = mt.indexOf('jpeg') > -1 ? 'jpg' : 'png';\n  var fo = folder();\n  var old = fo.getFilesByName(name + '.' + ext);\n  while (old.hasNext()) old.next().setTrashed(true);\n  var f = fo.createFile(Utilities.newBlob(Utilities.base64Decode(p[1]), mt, name + '.' + ext));\n  f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);\n  return 'https://lh3.googleusercontent.com/d/' + f.getId();\n}\n\nfunction out(o) {\n  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction doGet() {\n  try {\n    var d = sh().getDataRange().getValues(), a = [];\n    for (var i = 1; i < d.length; i++) {\n      if (d[i][0] === '') continue;\n      a.push({\n        code: String(d[i][0]).trim(), en: String(d[i][1]).trim(), ml: String(d[i][2]).trim(),\n        unit: String(d[i][3] || '/kg').trim(), category: String(d[i][4] || 'Fruits').trim(),\n        rate: String(d[i][5]).trim(), photo: String(d[i][6]).trim()\n      });\n    }\n    return out({ status: 'success', articles: a });\n  } catch (e) { return out({ status: 'error', message: String(e) }); }\n}\n\nfunction doPost(e) {\n  try {\n    var b = JSON.parse(e.postData.contents), s = sh(), d = s.getDataRange().getValues();\n    var code = String(b.code).trim();\n    if (b.action === 'delete') {\n      for (var i = d.length - 1; i >= 1; i--) if (String(d[i][0]).trim() === code) s.deleteRow(i + 1);\n      return out({ status: 'success' });\n    }\n    var photo = saveImg(b.photo, 'FNV_' + code.replace(/[^a-zA-Z0-9_-]/g, '_'));\n    var row = [code, b.en || '', b.ml || '', b.unit || '/kg', b.category || 'Fruits', b.rate || '', photo, new Date().toISOString()];\n    var found = false;\n    for (var j = 1; j < d.length; j++) {\n      if (String(d[j][0]).trim() === code) {\n        if (!photo) row[6] = d[j][6];\n        s.getRange(j + 1, 1, 1, row.length).setValues([row]);\n        found = true; break;\n      }\n    }\n    if (!found) s.appendRow(row);\n    return out({ status: 'success', article: { code: code, en: row[1], ml: row[2], unit: row[3], category: row[4], rate: String(row[5]), photo: row[6] } });\n  } catch (err) { return out({ status: 'error', message: String(err) }); }\n}\n";
+function stat(txt,ok){const e=document.getElementById('sh-stat');e.textContent=txt;e.className='text-[11px] font-bold px-2.5 py-1 rounded-full border '+(ok?'bg-emerald-500/15 text-emerald-300 border-emerald-500/40':'bg-amber-500/15 text-amber-300 border-amber-500/30')}
+async function connect(){const u=document.getElementById('sh-url').value.trim();
+  if(!u.startsWith('https://script.google.com/')){alert('Paste the Web App URL (starts with https://script.google.com/)');return}
+  S.url=u;localStorage.setItem('sb_sheet_url',u);await sync()}
+async function sync(silent){
+  if(!S.url){if(!silent)alert('Paste your Web App URL first.');return}
+  try{const r=await fetch(S.url),d=await r.json();if(d.status!=='success')throw new Error(d.message);
+    if(d.articles.length)S.articles=d.articles.map(a=>({...a,art:a.photo}));
+    S.data.forEach(s=>{const a=s.code&&S.articles.find(x=>x.code===s.code);if(a){s.en=a.en;s.ml=a.ml;s.unit=a.unit;if(a.rate)s.rate=a.rate;if(a.photo)s.photo=a.photo}});
+    stat('Connected • '+S.articles.length+' articles',true);artChanged();draw()
+  }catch(e){stat('Connection error',false);if(!silent)alert('Could not connect. Check deployment: Execute as Me, Access Anyone.')}}
+async function toPng(src){if(!src||!src.startsWith('data:image/svg'))return src;const im=await loadImg(src);if(!im)return src;
+  const c=document.createElement('canvas');c.width=520;c.height=420;c.getContext('2d').drawImage(im,0,0,520,420);return c.toDataURL('image/png')}
+async function saveArt(i){
+  if(!S.url){alert('Connect Google Sheet first.');return}
+  const s=S.data[i];let code=s.code||prompt('Article code for '+s.en+'?','');if(!code)return;
+  stat('Saving…',true);
+  try{const r=await fetch(S.url,{method:'POST',body:JSON.stringify({action:'save',code:code.trim(),en:s.en,ml:s.ml,unit:s.unit,rate:s.rate,category:'Fruits',photo:await toPng(s.photo)})});
+    const d=await r.json();if(d.status!=='success')throw new Error(d.message);
+    s.code=d.article.code;const a={...d.article,art:d.article.photo},k=S.articles.findIndex(x=>x.code===a.code);
+    if(k>=0)S.articles[k]=a;else S.articles.push(a);if(a.photo)s.photo=a.photo;
+    stat('Saved #'+a.code+' • '+S.articles.length+' articles',true);slotsUI();draw()
+  }catch(e){stat('Save failed',false);alert('Save failed: '+e.message)}}
+
+let pfPhoto='';
+function persist(){try{localStorage.setItem('sb_products',JSON.stringify(S.articles))}catch(e){}}
+function artChanged(){persist();document.getElementById('dl').innerHTML=S.articles.map(a=>`<option value="${a.code} • ${a.en}">`).join('');renderProds();slotsUI()}
+function pickBy(i,v){v=v.trim().toLowerCase();if(!v)return;const a=S.articles.find(x=>(x.code+' • '+x.en).toLowerCase()===v||x.code.toLowerCase()===v||x.en.toLowerCase()===v);if(!a)return;
+  const s=S.data[i];Object.assign(s,{code:a.code,en:a.en,ml:a.ml,unit:a.unit,photo:a.photo});if(a.rate)s.rate=a.rate;slotsUI();draw()}
+function procImg(f,rm,cb){const r=new FileReader();r.onload=e=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),k=Math.min(520/im.width,520/im.height,1);
+  c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.drawImage(im,0,0,c.width,c.height);
+  if(rm){const d=x.getImageData(0,0,c.width,c.height),p=d.data;for(let j=0;j<p.length;j+=4)if(p[j]>232&&p[j+1]>232&&p[j+2]>232)p[j+3]=0;x.putImageData(d,0,0)}
+  cb(c.toDataURL('image/png'))};im.src=e.target.result};r.readAsDataURL(f)}
+function pfShow(){const e=document.getElementById('pf-prev');e.src=pfPhoto||'';e.style.opacity=pfPhoto?1:0}
+function pfUp(ev){const f=ev.target.files[0];if(!f)return;openEditor(f,u=>{pfPhoto=u;pfShow()});ev.target.value=''}
+function pfClear(){['pf-code','pf-en','pf-ml','pf-rate'].forEach(i=>document.getElementById(i).value='');pfPhoto='';pfShow()}
+async function saveProd(){const g=id=>document.getElementById(id).value.trim();
+  const code=g('pf-code'),en=g('pf-en');if(!code||!en){alert('Article code and English name are required');return}
+  let a={code,en,ml:g('pf-ml'),unit:g('pf-unit'),category:g('pf-cat'),rate:g('pf-rate'),photo:pfPhoto};
+  if(S.url){stat('Saving…',true);try{const r=await fetch(S.url,{method:'POST',body:JSON.stringify({action:'save',...a,photo:await toPng(a.photo)})});
+    const d=await r.json();if(d.status!=='success')throw new Error(d.message);a=d.article;stat('Saved #'+code+' to Sheet',true)}catch(e){stat('Sheet save failed - saved locally',false)}}
+  const k=S.articles.findIndex(x=>x.code===a.code);if(k>=0)S.articles[k]=a;else S.articles.unshift(a);artChanged();pfClear()}
+function editProd(c){const a=S.articles.find(x=>x.code===c);if(!a)return;
+  document.getElementById('pf-code').value=a.code;document.getElementById('pf-en').value=a.en;document.getElementById('pf-ml').value=a.ml||'';
+  document.getElementById('pf-rate').value=a.rate||'';document.getElementById('pf-unit').value=a.unit||'/kg';document.getElementById('pf-cat').value=a.category||'Fruits';
+  pfPhoto=a.photo||'';pfShow();window.scrollTo({top:0,behavior:'smooth'})}
+async function delProd(c){if(!confirm('Delete #'+c+'?'))return;S.articles=S.articles.filter(x=>x.code!==c);artChanged();
+  if(S.url)try{await fetch(S.url,{method:'POST',body:JSON.stringify({action:'delete',code:c})})}catch(e){}}
+function renderProds(){const q=document.getElementById('pf-search').value.trim().toLowerCase();
+  document.getElementById('pf-grid').innerHTML=S.articles.filter(a=>!q||(a.code+' '+a.en+' '+(a.ml||'')).toLowerCase().includes(q)).map(a=>`
+  <div class="bg-slate-950 border border-slate-800 rounded-2xl p-2.5 flex items-center gap-2.5">
+    <div class="w-14 h-14 rounded-xl cb border border-slate-700 p-1 shrink-0"><img src="${a.photo||''}" class="w-full h-full object-contain"></div>
+    <div class="min-w-0 flex-1"><div class="text-[11px] font-extrabold text-emerald-300">#${a.code} <span class="text-slate-400">${a.category||''}</span></div>
+      <div class="text-xs font-extrabold truncate">${a.en}</div><div class="text-[11px] text-amber-300 truncate">${a.ml||''}</div>
+      <div class="text-[11px] font-bold text-slate-400">${a.rate?'₹'+a.rate:'no rate'} ${a.unit||''}</div></div>
+    <div class="flex flex-col gap-1"><button onclick="editProd('${a.code}')" class="px-2 py-0.5 text-[10px] font-bold bg-slate-800 text-sky-300 rounded">Edit</button>
+    <button onclick="delProd('${a.code}')" class="px-2 py-0.5 text-[10px] font-bold bg-slate-800 text-red-400 rounded">Del</button></div></div>`).join('')||'<p class="text-xs text-slate-500">No products.</p>'}
+function switchTab(k){['poster','products','layouts'].forEach(x=>{document.getElementById('pane-'+x).classList.toggle('hidden',x!==k);
+  document.getElementById('tb-'+x).className='px-3 py-1.5 rounded-lg '+(x===k?'bg-emerald-600 text-white':'text-slate-400 hover:text-white')});
+  document.getElementById('aside').classList.toggle('hidden',k==='products');S.mark=(k==='layouts');ui();draw()}
+
+/* ---------- image editor: magic bg removal + crop ---------- */
+const ED={c:document.createElement('canvas'),hist:[],mode:'erase',cb:null,drag:null,sel:null,bg:null};
+const edx=()=>ED.c.getContext('2d');
+function openEditor(f,cb){const r=new FileReader();r.onload=e=>{const im=new Image();im.onload=()=>{const k=Math.min(800/im.width,800/im.height,1);
+  ED.c.width=Math.round(im.width*k);ED.c.height=Math.round(im.height*k);edx().drawImage(im,0,0,ED.c.width,ED.c.height);
+  ED.hist=[];ED.cb=cb;ED.sel=null;ED.bg=null;edMode('erase');document.getElementById('ed').classList.remove('hidden');edDo(edMagic)};im.src=e.target.result};r.readAsDataURL(f)}
+function edRender(){const v=document.getElementById('ed-cv'),w=ED.c.width,h=ED.c.height;v.width=w;v.height=h;const x=v.getContext('2d');x.drawImage(ED.c,0,0);
+  if(ED.sel){const s=ED.sel;x.save();x.strokeStyle='#22d3ee';x.lineWidth=Math.max(2,w/300);x.setLineDash([8,5]);x.strokeRect(s.x,s.y,s.w,s.h);x.restore()}}
+function edPush(){ED.hist.push(edx().getImageData(0,0,ED.c.width,ED.c.height));if(ED.hist.length>15)ED.hist.shift()}
+function edDo(fn){edPush();fn();edRender()}
+function edUndo(){const h=ED.hist.pop();if(!h)return;ED.c.width=h.width;ED.c.height=h.height;edx().putImageData(h,0,0);ED.sel=null;edRender()}
+function edMode(m){ED.mode=m;ED.sel=null;[['erase','m-erase'],['crop','m-crop']].forEach(([k,id])=>document.getElementById(id).className='px-2.5 py-1.5 rounded-lg border '+(m===k?'bg-sky-600 border-sky-500 text-white':'bg-slate-800 border-slate-700'));
+  document.getElementById('ed-hint').textContent=m==='erase'?'Click a colour area on the image to erase it':'Drag a box on the image, then Apply crop box';edRender()}
+const dist=(d,i,c)=>Math.abs(d[i]-c[0])+Math.abs(d[i+1]-c[1])+Math.abs(d[i+2]-c[2]);
+function flood(starts,ref,pass){const w=ED.c.width,h=ED.c.height,img=edx().getImageData(0,0,w,h),d=img.data,T=+document.getElementById('ed-tol').value,seen=new Uint8Array(w*h),q=new Int32Array(w*h);let qs=0,qe=0;
+  const ok=p=>(pass&&d[p*4+3]<10)||(d[p*4+3]>=10&&dist(d,p*4,ref)<=T);
+  const add=p=>{if(!seen[p]&&ok(p)){seen[p]=1;q[qe++]=p}};starts.forEach(add);
+  while(qs<qe){const p=q[qs++],x=p%w,y=(p/w)|0;d[p*4+3]=0;if(x>0)add(p-1);if(x<w-1)add(p+1);if(y>0)add(p-w);if(y<h-1)add(p+w)}
+  edx().putImageData(img,0,0);soften()}
+function soften(){const w=ED.c.width,h=ED.c.height,img=edx().getImageData(0,0,w,h),d=img.data,a=new Uint8Array(w*h);for(let i=0;i<w*h;i++)a[i]=d[i*4+3];
+  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const p=y*w+x;if(a[p]>110&&(!a[p-1]||!a[p+1]||!a[p-w]||!a[p+w]))d[p*4+3]=110}edx().putImageData(img,0,0)}
+function bgRemove(){const w=ED.c.width,h=ED.c.height;
+  if(!ED.bg){const d=edx().getImageData(0,0,w,h).data,cs=[0,w-1,(h-1)*w,h*w-1].map(p=>p*4);
+    if(cs.some(i=>d[i+3]<10))ED.bg=false;else ED.bg=[0,1,2].map(k=>Math.round(cs.reduce((s,i)=>s+d[i+k],0)/4))}
+  if(!ED.bg)return;const st=[];for(let x=0;x<w;x++){st.push(x,(h-1)*w+x)}for(let y=0;y<h;y++){st.push(y*w,y*w+w-1)}flood(st,ED.bg,true)}
+function edWhite(){const w=ED.c.width,h=ED.c.height,img=edx().getImageData(0,0,w,h),d=img.data;for(let i=0;i<d.length;i+=4)if(d[i]>232&&d[i+1]>232&&d[i+2]>232)d[i+3]=0;edx().putImageData(img,0,0)}
+function crop(x,y,w,h){x=Math.max(0,Math.round(x));y=Math.max(0,Math.round(y));w=Math.min(ED.c.width-x,Math.round(w));h=Math.min(ED.c.height-y,Math.round(h));if(w<4||h<4)return;
+  const t=document.createElement('canvas');t.width=w;t.height=h;t.getContext('2d').drawImage(ED.c,x,y,w,h,0,0,w,h);ED.c.width=w;ED.c.height=h;edx().drawImage(t,0,0);ED.sel=null}
+function trim(){const w=ED.c.width,h=ED.c.height,d=edx().getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>25){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  if(x1<0)return;const pad=Math.round(Math.max(x1-x0,y1-y0)*.04);crop(x0-pad,y0-pad,x1-x0+1+2*pad,y1-y0+1+2*pad)}
+function cropSel(){if(ED.sel)crop(ED.sel.x,ED.sel.y,ED.sel.w,ED.sel.h)}
+function edMagic(){bgRemove();trim()}
+function edClose(){document.getElementById('ed').classList.add('hidden')}
+function edApply(){const k=Math.min(560/ED.c.width,560/ED.c.height,1),o=document.createElement('canvas');o.width=Math.round(ED.c.width*k);o.height=Math.round(ED.c.height*k);
+  o.getContext('2d').drawImage(ED.c,0,0,o.width,o.height);const u=o.toDataURL('image/png'),cb=ED.cb;edClose();if(cb)cb(u)}
+(function(){const v=document.getElementById('ed-cv');
+  const pt=e=>{const b=v.getBoundingClientRect();return{x:(e.clientX-b.left)*v.width/b.width,y:(e.clientY-b.top)*v.height/b.height}};
+  v.addEventListener('pointerdown',e=>{const p=pt(e);if(ED.mode==='crop'){ED.drag=p;ED.sel=null;v.setPointerCapture(e.pointerId);return}
+    const w=ED.c.width,x=Math.min(w-1,Math.max(0,Math.round(p.x))),y=Math.min(ED.c.height-1,Math.max(0,Math.round(p.y))),d=edx().getImageData(x,y,1,1).data;
+    if(d[3]<10)return;edPush();flood([y*w+x],[d[0],d[1],d[2]],false);edRender()});
+  v.addEventListener('pointermove',e=>{if(!ED.drag)return;const p=pt(e);ED.sel={x:Math.min(ED.drag.x,p.x),y:Math.min(ED.drag.y,p.y),w:Math.abs(p.x-ED.drag.x),h:Math.abs(p.y-ED.drag.y)};edRender()});
+  v.addEventListener('pointerup',()=>{ED.drag=null})})();
+/* ---------- init ---------- */
+(async()=>{
+  try{S.layouts=JSON.parse(localStorage.getItem('sb_lay2')||'[]')}catch(e){}
+  if(S.layouts.length)S.id=S.layouts[0].id;
+  pad();
+  const d=new Date();S.date=d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});document.getElementById('datein').value=S.date;
+  ui();slotsUI();if(document.fonts&&document.fonts.ready)await document.fonts.ready;draw();try{const lp=JSON.parse(localStorage.getItem('sb_products')||'null');S.articles=(lp||[]).filter(a=>!(a.photo&&a.photo.startsWith('data:image/svg')))}catch(e){S.articles=[]}artChanged();switchTab('poster');document.getElementById('gs-src').value=GS_CODE;document.getElementById('sh-url').value=S.url;if(S.url)sync(true);
+})();
+</script>
+</body>
+</html>
