@@ -11,12 +11,14 @@
 .no-sb::-webkit-scrollbar{display:none}.no-sb{scrollbar-width:none}
 @media(max-width:640px){input:not([type=checkbox]):not([type=range]):not([type=color]),select,textarea{font-size:16px!important}}
 body{font-family:Poppins,'Noto Sans Malayalam',sans-serif}
+#pop-print{display:none}
+@media print{body>*{display:none!important}body{background:#fff!important;min-height:0}#pop-print{display:block!important}.pop-pg{display:flex;flex-wrap:wrap;gap:2mm;justify-content:center;align-content:flex-start;break-after:page}.pop-pg:last-child{break-after:auto}.pop-pg img{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen">
 <header class="bg-slate-900 border-b border-slate-800 px-3 sm:px-4 py-2.5 sm:py-3 flex flex-wrap items-center gap-x-3 gap-y-2 sm:sticky sm:top-0 z-40">
   <div class="bg-red-600 text-white font-black px-3 py-1.5 rounded-xl border-2 border-blue-500 text-xs">SMART BAZAAR</div>
-  <h1 class="text-sm sm:text-base font-extrabold flex-1 sm:flex-none min-w-0">Layout Poster Maker <span class="hidden md:inline text-slate-400 font-semibold text-xs">— upload layout, change only photo / name / price / unit</span></h1><nav class="w-full sm:w-auto sm:ml-auto overflow-x-auto no-sb flex gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs font-bold"><button id="tb-poster" onclick="switchTab('poster')" class="px-3 py-1.5 rounded-lg whitespace-nowrap flex-1 sm:flex-none">Poster</button><button id="tb-products" onclick="switchTab('products')" class="px-3 py-1.5 rounded-lg whitespace-nowrap flex-1 sm:flex-none">Products</button><button id="tb-layouts" onclick="switchTab('layouts')" class="px-3 py-1.5 rounded-lg whitespace-nowrap flex-1 sm:flex-none">Layouts</button><button id="tb-fv" onclick="switchTab('fv')" class="px-3 py-1.5 rounded-lg whitespace-nowrap flex-1 sm:flex-none">Short/Excess</button><button id="tb-dash" onclick="switchTab('dash')" class="px-3 py-1.5 rounded-lg whitespace-nowrap flex-1 sm:flex-none">Dashboard</button></nav>
+  <h1 class="text-sm sm:text-base font-extrabold flex-1 sm:flex-none min-w-0">Layout Poster Maker <span class="hidden md:inline text-slate-400 font-semibold text-xs">— upload layout, change only photo / name / price / unit</span></h1><nav class="w-full sm:w-auto sm:ml-auto overflow-x-auto no-sb flex gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs font-bold"><button id="tb-poster" onclick="switchTab('poster')" class="px-3 py-1.5 rounded-lg whitespace-nowrap flex-1 sm:flex-none">Poster</button><button id="tb-pop" onclick="switchTab('pop')" class="px-3 py-1.5 rounded-lg whitespace-nowrap flex-1 sm:flex-none">Print POP</button><button id="tb-products" onclick="switchTab('products')" class="px-3 py-1.5 rounded-lg whitespace-nowrap flex-1 sm:flex-none">Products</button><button id="tb-layouts" onclick="switchTab('layouts')" class="px-3 py-1.5 rounded-lg whitespace-nowrap flex-1 sm:flex-none">Layouts</button><button id="tb-fv" onclick="switchTab('fv')" class="px-3 py-1.5 rounded-lg whitespace-nowrap flex-1 sm:flex-none">Short/Excess</button><button id="tb-dash" onclick="switchTab('dash')" class="px-3 py-1.5 rounded-lg whitespace-nowrap flex-1 sm:flex-none">Dashboard</button></nav>
 </header>
 
 <main class="max-w-[1300px] mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -42,6 +44,17 @@ body{font-family:Poppins,'Noto Sans Malayalam',sans-serif}
       </div>
       <div id="slots" class="space-y-2.5 lg:max-h-[560px] lg:overflow-y-auto lg:pr-1"></div>
     </section></div>
+<div id="pane-pop" class="hidden space-y-4 w-full max-w-5xl mx-auto">
+<section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+<h2 class="font-extrabold">Print POP</h2>
+<input id="pop-q" autocomplete="off" oninput="popFind()" onkeydown="if(event.key==='Enter')popAdd(0)" placeholder="Article code or name, then Enter" class="px-3 py-2 text-sm font-bold bg-slate-950 border border-slate-700 rounded-xl text-white w-full">
+<div id="pop-res" class="grid sm:grid-cols-2 gap-1"></div>
+<div class="flex flex-wrap gap-2 items-center">
+<select id="pop-n" class="px-3 py-2 text-sm font-bold bg-slate-950 border border-slate-700 rounded-xl text-white"><option value="1">1 per A4</option><option value="2" selected>2 per A4</option><option value="4">4 per A4</option><option value="8">8 per A4</option></select>
+<button onclick="popPrint()" class="px-5 py-2 bg-emerald-600 font-black text-sm rounded-xl">Print</button>
+<button onclick="popRefresh()" class="px-3 py-2 text-sm font-bold bg-slate-950 border border-slate-700 rounded-xl text-white">Refresh rates</button>
+<button onclick="POP=[];popList()" class="px-3 py-2 text-sm font-bold bg-slate-950 border border-slate-700 rounded-xl text-white">Clear all</button></div></section>
+<div id="pop-list" class="grid md:grid-cols-2 gap-3"></div></div>
 <div id="pane-products" class="hidden space-y-4"><section class="hidden bg-slate-900 border border-sky-500/40 rounded-2xl p-4 space-y-3">
   <div class="flex flex-wrap items-center justify-between gap-2">
     <div><div class="text-[11px] font-bold uppercase tracking-wider text-sky-400">Google Sheet</div><h2 class="font-extrabold">Article database &amp; daily rates</h2></div>
@@ -490,9 +503,9 @@ function renderProds(){const q=document.getElementById('pf-search').value.trim()
       <div class="text-[11px] font-bold text-slate-400">${a.rate?'₹'+a.rate:'no rate'} ${a.unit||''}</div></div>
     <div class="flex flex-col gap-1"><button onclick="editProd('${a.code}')" class="px-2 py-0.5 text-[10px] font-bold bg-slate-800 text-sky-300 rounded">Edit</button>
     <button onclick="delProd('${a.code}')" class="px-2 py-0.5 text-[10px] font-bold bg-slate-800 text-red-400 rounded">Del</button></div></div>`).join('')||'<p class="text-xs text-slate-500">No products.</p>'}
-function switchTab(k){['poster','products','layouts','fv','dash'].forEach(x=>{document.getElementById('pane-'+x).classList.toggle('hidden',x!==k);
+function switchTab(k){['poster','pop','products','layouts','fv','dash'].forEach(x=>{document.getElementById('pane-'+x).classList.toggle('hidden',x!==k);
   document.getElementById('tb-'+x).className='px-3 py-1.5 rounded-lg whitespace-nowrap flex-1 sm:flex-none '+(x===k?'bg-emerald-600 text-white':'text-slate-400 hover:text-white')});
-  document.getElementById('aside').classList.toggle('hidden',k==='products'||k==='fv'||k==='dash');const col=$('pane-poster').parentElement;col.classList.toggle('lg:col-span-12',k==='fv'||k==='dash');col.classList.toggle('lg:col-span-7',k!=='fv'&&k!=='dash');document.getElementById('aside').classList.toggle('order-first',k==='layouts');S.mark=(k==='layouts');ui();draw();if(k==='dash'){dashRender();if(!D.synced){D.synced=1;dashSync(true)}}}
+  document.getElementById('aside').classList.toggle('hidden',k==='pop'||k==='products'||k==='fv'||k==='dash');const col=$('pane-poster').parentElement;col.classList.toggle('lg:col-span-12',k==='pop'||k==='fv'||k==='dash');col.classList.toggle('lg:col-span-7',k!=='pop'&&k!=='fv'&&k!=='dash');document.getElementById('aside').classList.toggle('order-first',k==='layouts');S.mark=(k==='layouts');ui();draw();if(k==='dash'){dashRender();if(!D.synced){D.synced=1;dashSync(true)}}}
 
 /* ---------- image editor ---------- */
 const $=id=>document.getElementById(id);
@@ -711,6 +724,48 @@ function removeSamples(){if(!confirm('Remove all sample products?'))return;local
   const d=new Date();S.date=d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});document.getElementById('datein').value=S.date;
   ui();slotsUI();if(document.fonts){try{await Promise.all(['700 40px Oswald','800 28px Poppins','700 28px Poppins','800 28px "Barlow Semi Condensed"','700 28px "Noto Sans Malayalam"'].map(f=>document.fonts.load(f,'\u20b90aA\u0d05')))}catch(e){}await document.fonts.ready}draw();try{const lp=JSON.parse(localStorage.getItem('sb_products')||'null');S.articles=(lp||[]).filter(a=>!a.sample&&!(a.photo&&a.photo.startsWith('data:image/svg')))}catch(e){S.articles=[]}if(!localStorage.getItem('sb_nosamples'))S.articles=S.articles.concat(SAMPLES.map(x=>({...x})));artChanged();fvLoad();switchTab('poster');document.getElementById('gs-src').value=GS_CODE;document.getElementById('sh-url').value=S.url;if(S.url)sync(true);
 })();
+</script>
+<div id="pop-print"></div><style id="pop-page"></style>
+<script>
+let POP=[],POPM=[];
+function popFind(){POPM=searchArts($('pop-q').value);$('pop-res').innerHTML=POPM.map((a,i)=>`<button onclick="popAdd(${i})" class="text-left px-3 py-2 text-xs font-bold bg-slate-800 rounded-lg">${esc(a.code)} • ${esc(a.en)} ${a.rate?'₹'+esc(a.rate):''}</button>`).join('')}
+function popAdd(i){const a=POPM[i];if(!a)return;POP.push({code:String(a.code),en:a.en||'',ml:a.ml||'',rate:a.rate||'',unit:a.unit||'/kg',photo:a.photo||a.art||''});$('pop-q').value='';popFind();popList()}
+async function popDraw(p,c){
+  c.width=1344;c.height=896;const x=c.getContext('2d'),K='#000';
+  try{await Promise.all(['800 40px "Barlow Semi Condensed"','800 40px "Noto Sans Malayalam"','800 40px Poppins'].map(f=>document.fonts.load(f,'₹A0അ')))}catch(e){}
+  x.fillStyle='#fdf00a';x.fillRect(0,0,1344,896);x.strokeStyle=K;x.lineWidth=10;x.strokeRect(23,23,1297,845);
+  x.fillStyle=K;x.fillRect(42,338,1260,9);
+  const box=()=>{x.beginPath();x.moveTo(90,373);x.arcTo(459,373,459,830,42);x.arcTo(459,830,48,830,42);x.arcTo(48,830,48,373,42);x.arcTo(48,373,459,373,42);x.closePath()};
+  box();x.fillStyle='#fff';x.fill();x.lineWidth=7;x.stroke();
+  const im=await loadImg(p.photo);
+  if(im){const k=Math.min(375/im.width,420/im.height),w=im.width*k,h=im.height*k;x.drawImage(im,253.5-w/2,601.5-h/2,w,h)}
+  x.fillStyle=K;x.textBaseline='alphabetic';
+  const txt=(t,font,size,cx,y,mw,al)=>{do{x.font=font.replace('$',size)}while(x.measureText(t).width>mw&&--size>12);x.textAlign=al||'center';x.fillText(t,cx,y);return x.measureText(t).width};
+  const M='800 $px "Noto Sans Malayalam",sans-serif',E='800 $px "Barlow Semi Condensed",sans-serif';
+  const en=String(p.en).toUpperCase();
+  if(p.ml){txt(p.ml,M,125,672,177,1230);txt(en,E,130,672,309,1230)}else txt(en,E,190,672,250,1230);
+  txt('Our Price','800 $px Poppins,sans-serif',70,505,436,500,'left');
+  txt('₹',M,250,490,688,160,'left');
+  const r=String(p.rate).trim();if(!r)return;
+  const [a,b]=(isNaN(+r)?r:(+r).toFixed(2)).split('.');
+  const w=txt(a,E,420,645,761,b?410:640,'left');
+  const rx=Math.min(645+w+8,1070);
+  if(b)txt('.'+b,E,205,rx,625,1300-rx,'left');
+  txt(String(p.unit).toUpperCase(),E,135,b?rx+15:645+w+10,776,b?1290-rx-15:1290-645-w-10,'left')}
+function popList(){const box=$('pop-list');box.innerHTML=POP.map((p,i)=>`<div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 space-y-2"><canvas id="pc-${i}" class="w-full rounded-lg"></canvas>
+<div class="grid grid-cols-2 gap-2">${['en','ml','rate','unit'].map(k=>`<input value="${esc(p[k])}" placeholder="${{en:'English name',ml:'Malayalam name',rate:'Price',unit:'Unit'}[k]}" oninput="POP[${i}].${k}=this.value;popDraw(POP[${i}],$('pc-${i}'))" class="px-2 py-1.5 text-xs font-bold bg-slate-950 border border-slate-700 rounded-lg text-white min-w-0">`).join('')}</div>
+<button onclick="POP.splice(${i},1);popList()" class="text-xs font-bold text-red-400">Remove</button></div>`).join('');POP.forEach((p,i)=>popDraw(p,$('pc-'+i)))}
+async function popRefresh(){await sync();POP.forEach(p=>{const a=allArts().find(x=>String(x.code)===p.code);if(a)Object.assign(p,{en:a.en||p.en,ml:a.ml||p.ml,rate:a.rate||p.rate,unit:a.unit||p.unit,photo:a.photo||a.art||p.photo})});popList()}
+async function popPrint(){
+  if(!POP.length){alert('Add a product first.');return}
+  if(POP.some(p=>!String(p.rate).trim())&&!confirm('Some items have no price. Print anyway?'))return;
+  const n=+$('pop-n').value,[land,w]={1:[1,270],2:[0,186],4:[1,136],8:[0,95]}[n],out=$('pop-print');
+  $('pop-page').textContent=`@page{size:A4 ${land?'landscape':'portrait'};margin:8mm}`;out.innerHTML='';
+  let pg;for(let i=0;i<POP.length;i++){const c=document.createElement('canvas');await popDraw(POP[i],c);
+    if(i%n===0){pg=document.createElement('div');pg.className='pop-pg';out.appendChild(pg)}
+    const im=new Image();im.style.width=w+'mm';try{im.src=c.toDataURL('image/png')}catch(e){alert('Image for '+POP[i].en+' blocks printing. Re-upload it in Products.');return}
+    pg.appendChild(im);await im.decode()}
+  window.print()}
 </script>
 </body>
 </html>
