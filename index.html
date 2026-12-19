@@ -131,10 +131,9 @@ body{font-family:Poppins,'Noto Sans Malayalam',sans-serif}
    <input id="fe-qty" type="number" step="any" min="0" placeholder="Short / excess qty" oninput="fvCalc()" class="px-3 py-2 text-sm font-bold bg-slate-950 border border-slate-700 rounded-xl text-white w-full">
    <input id="fe-map" type="number" step="any" placeholder="Map / rate ₹" oninput="fvCalc()" class="px-3 py-2 text-sm font-bold bg-slate-950 border border-slate-700 rounded-xl text-white w-full">
    <select id="fe-type" onchange="fvCalc()" class="px-3 py-2 text-sm font-bold bg-slate-950 border border-slate-700 rounded-xl text-white w-full"><option>Short</option><option>Damage</option><option>Quality Issue</option><option>Excess</option><option>Without STN</option></select>
-   <input id="fe-rec" type="number" readonly tabindex="-1" placeholder="Received qty (auto)" class="px-3 py-2 text-sm font-bold bg-slate-900 border border-slate-800 rounded-xl text-amber-200 w-full cursor-not-allowed">
-   <input id="fe-val" type="text" readonly tabindex="-1" placeholder="Total value ₹ (auto)" class="px-3 py-2 text-sm font-bold bg-slate-900 border border-slate-800 rounded-xl text-amber-200 w-full cursor-not-allowed col-span-2">
-   </div>
+  </div>
   <input id="fe-rem" placeholder="Remarks" class="px-3 py-2 text-sm font-bold bg-slate-950 border border-slate-700 rounded-xl text-white w-full">
+  <div class="grid grid-cols-2 gap-2.5"><div class="rounded-xl border border-slate-800 bg-slate-900 px-3 py-2"><div class="text-[10px] uppercase font-bold text-slate-500">Received qty</div><div id="fe-recv" class="text-lg font-black text-amber-200">–</div></div><div class="rounded-xl border border-slate-800 bg-slate-900 px-3 py-2"><div class="text-[10px] uppercase font-bold text-slate-500">Total value</div><div id="fe-valv" class="text-lg font-black text-amber-200">–</div></div></div>
   <div class="flex items-center justify-between"><div id="fe-calc" class="text-xs text-slate-300"></div><span id="fe-uom" class="text-[11px] text-slate-500"></span></div>
   <button onclick="fvAdd()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-black text-sm rounded-xl">Add entry</button>
  </section>
@@ -143,7 +142,7 @@ body{font-family:Poppins,'Noto Sans Malayalam',sans-serif}
   <div id="fv-rows" class="space-y-2"></div>
   <button onclick="fvSend()" class="w-full py-2.5 bg-sky-600 hover:bg-sky-500 font-black text-sm rounded-xl">Save all to Google Sheet &amp; e-mail</button>
    <button onclick="mailReport(FV.last)" class="w-full py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold rounded-xl">&#9993; E-mail last saved entries again</button>
-   <p class="text-[11px] text-slate-500">E-mail is sent automatically (with a CSV attached).</p>
+   <p class="text-[11px] text-slate-500">E-mail is sent automatically to Smart_Bazaar_KER.Palakkad_FR95@ril.com and aswinchandni03@gmail.com (with a CSV attached) by the Google Script.</p>
   <div id="fv-stat" class="text-[11px] font-bold"></div>
  </section>
 </div>
@@ -633,7 +632,7 @@ function dashImport(){const out=[],num=x=>+String(x).replace(/,/g,'')||0;
 function dashClear(){if(!confirm('Delete all stored dashboard history on this device?'))return;FV.hist=[];histSave();dashRender()}
 
 const MAIL_TO='Smart_Bazaar_KER.Palakkad_FR95@ril.com,aswinchandni03@gmail.com';
-const FV={url:'https://script.google.com/macros/s/AKfycbyYQlDD6HBlTBlh-b0gYRguANTWDMW05Gjo1lhAisOh2A5pMgCLPMT8SimVrf8326kvsQ/exec',lines:[],rows:[],head:{},last:[],hist:[]};
+const FV={url:'https://script.google.com/macros/s/AKfycbwNEU55566DczNkCuceXpaPbxumMK0v3rUB7pSZUOG2jwR9wzINJU7Uflf7xCoTWCIUnw/exec',lines:[],rows:[],head:{},last:[],hist:[]};
 function fvSave(){FV.head={date:$('fv-date').value,store:$('fv-store').value,stn:$('fv-stn').value,sup:$('fv-sup').value};
   try{localStorage.setItem('sb_fv',JSON.stringify({lines:FV.lines,rows:FV.rows,head:FV.head,last:FV.last}))}catch(e){}}
 function fvLoad(){try{const d=JSON.parse(localStorage.getItem('sb_fv')||'{}');FV.lines=d.lines||[];FV.rows=d.rows||[];FV.last=d.last||[];FV.head=d.head||{}}catch(e){}
@@ -646,16 +645,17 @@ function fvParse(){const out=[];$('fv-paste').value.split('\n').forEach(l=>{l=l.
   FV.lines=out;fvSave();fvDL();$('fv-paste').value=''}
 function fvPick(v){v=v.trim().toLowerCase();const l=FV.lines.find(x=>(x.code+' • '+x.name).toLowerCase()===v||x.code===v);if(!l)return;
   $('fe-code').value=l.code;$('fe-name').value=l.name;$('fe-stn').value=l.qty;$('fe-map').value=l.rate;$('fe-uom').textContent=l.uom;$('fe-qty').focus();fvCalc()}
+function fvOut(a,b){$('fe-recv').textContent=a;$('fe-valv').textContent=b}
 function fvCalc(){const st=+$('fe-stn').value||0,mp=+$('fe-map').value||0,ty=$('fe-type').value,q=$('fe-qty').value;
-  if(q===''||+q<=0){$('fe-rec').value='';$('fe-val').value='';$('fe-calc').textContent='';return null}
+  if(q===''||+q<=0){fvOut('–','–');$('fe-calc').textContent='';return null}
   const dq=fvR3(+q),minus=(ty==='Short'||ty==='Damage'||ty==='Quality Issue'),rec=fvR3(minus?st-dq:st+dq);
-  if(rec<0){$('fe-rec').value='';$('fe-val').value='';$('fe-calc').innerHTML='<span class="text-red-400 font-bold">Short qty is more than STN qty</span>';return null}
-  const d=fvR3(rec-st),v=Math.round(d*mp);$('fe-rec').value=rec;$('fe-val').value=mp?'₹ '+Math.abs(v):'';
+  if(rec<0){fvOut('–','–');$('fe-calc').innerHTML='<span class="text-red-400 font-bold">Short qty is more than STN qty</span>';return null}
+  const d=fvR3(rec-st),v=Math.round(d*mp);fvOut(rec,mp?'₹ '+Math.abs(v):'–');
   $('fe-calc').innerHTML=(d<0?'Short ':'Excess ')+'<b>'+Math.abs(d)+'</b> • MAP VALUE <b>₹'+Math.abs(v)+'</b>';return{d,v,rec}}
 function fvAdd(){if(!$('fv-stn').value.trim()){alert('Enter the STN No. first. Entries cannot be added without an STN.');$('fv-stn').focus();return}const c=fvCalc(),code=$('fe-code').value.split(' • ')[0].trim(),name=$('fe-name').value.trim(),ty=$('fe-type').value;
   if(!name||!c||(!code&&ty!=='Without STN')){alert('Article code, name and a valid short / excess qty are required.');return}
   FV.rows.push({date:$('fv-date').value,store:$('fv-store').value.trim(),stn:$('fv-stn').value.trim(),code,name,stnQty:+$('fe-stn').value||0,recQty:c.rec,map:+$('fe-map').value||0,type:ty,supply:$('fv-sup').value.trim(),remarks:$('fe-rem').value.trim()||((ty==='Short'||ty==='Damage'||ty==='Quality Issue')?'Replacement Required':'')});
-  ['fe-code','fe-name','fe-stn','fe-qty','fe-rec','fe-val','fe-map','fe-rem'].forEach(i=>$(i).value='');$('fe-type').value='Short';$('fe-uom').textContent='';$('fe-calc').textContent='';fvSave();fvRender()}
+  ['fe-code','fe-name','fe-stn','fe-qty','fe-map','fe-rem'].forEach(i=>$(i).value='');$('fe-type').value='Short';$('fe-uom').textContent='';$('fe-calc').textContent='';fvOut('–','–');fvSave();fvRender()}
 function fvDel(i){FV.rows.splice(i,1);fvSave();fvRender()}
 const fvR3=n=>Math.round(n*1000)/1000;
 function fvRender(){let sq=0,sv=0,eq=0,ev=0;
